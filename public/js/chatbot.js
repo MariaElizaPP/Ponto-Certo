@@ -1,4 +1,3 @@
-// Seleção dos elementos do HTML 
 const botaoAbrir = document.getElementById('abrir-chatbot');
 const botaoFechar = document.getElementById('fechar-chatbot');
 const chatbot = document.getElementById('chatbot');
@@ -7,12 +6,10 @@ const campoMensagem = document.getElementById('campo-mensagem');
 const listaMensagens = document.getElementById('lista-mensagens');
 const botaoEnviar = document.getElementById('botao-enviar');
 
-// Pega o ID do cliente salvo no localStorage (ajustado para o nome correto)
 const clienteId = localStorage.getItem('clienteId');
 
-let sessaoId = null; // Guarda o ID da sessão atual para manter o histórico ativo
+let sessaoId = null; 
 
-// Abrir e fechar o chat 
 botaoAbrir.addEventListener('click', function () {
     chatbot.classList.add('aberto');
 });
@@ -21,7 +18,6 @@ botaoFechar.addEventListener('click', function () {
     chatbot.classList.remove('aberto');
 });
 
-// Adicionar mensagem do usuário na tela 
 function adicionarMensagemUsuario(texto) {
     const novaMensagem = document.createElement('li');
     novaMensagem.classList.add('mensagem', 'mensagem-usuario');
@@ -31,7 +27,6 @@ function adicionarMensagemUsuario(texto) {
     listaMensagens.scrollTop = listaMensagens.scrollHeight;
 }
 
-// Adicionar mensagem do bot na tela
 function adicionarMensagemBot(texto, mensagemId) {
     const novaMensagem = document.createElement('li');
     novaMensagem.classList.add('mensagem', 'mensagem-bot');
@@ -60,7 +55,6 @@ function adicionarMensagemBot(texto, mensagemId) {
     listaMensagens.scrollTop = listaMensagens.scrollHeight;
 }
 
-// Função para enviar o feedback (Item 7)
 async function enviarFeedback(mensagemId, feedback, elementoBotao) {
     const cliId = Number(clienteId);
 
@@ -106,7 +100,6 @@ async function enviarMensagem() {
     adicionarMensagemUsuario(textoDigitado);
     campoMensagem.value = ''; 
 
-    // Indicador visual de carregamento
     const idCarregando = 'carregando-' + Date.now();
     const liCarregando = document.createElement('li');
     liCarregando.id = idCarregando;
@@ -116,20 +109,18 @@ async function enviarMensagem() {
     listaMensagens.scrollTop = listaMensagens.scrollHeight;
 
     try {
-        // Requisição real para a rota do Node.js (/chat)
         const respostaServidor = await fetch('http://localhost:3000/api/chat', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                cliId: clienteId, // Corrigido para usar a variável correta
+                cliId: clienteId, 
                 sessaoId: sessaoId, 
                 mensagem: textoDigitado
             })
         });
 
-        // Remove o "digitando..."
         if (document.getElementById(idCarregando)) {
             document.getElementById(idCarregando).remove();
         }
@@ -140,7 +131,6 @@ async function enviarMensagem() {
 
         const dados = await respostaServidor.json();
 
-        // Atualiza o ID da sessão e exibe a resposta da IA junto com o ID para o feedback
         sessaoId = dados.sessaoId;
         adicionarMensagemBot(dados.texto, dados.mensagemId);
 
@@ -153,7 +143,6 @@ async function enviarMensagem() {
     }
 }
 
-// Eventos que disparam o envio 
 botaoEnviar.addEventListener('click', enviarMensagem);
 
 campoMensagem.addEventListener('keydown', function (evento) {

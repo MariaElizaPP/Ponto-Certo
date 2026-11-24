@@ -4,13 +4,12 @@ const STATUS_CONTABILIZADOS = ['APROVADA', 'EM TRANSPORTE', 'ENTREGUE'];
 
 class ChatModel {
 
-    // Reaproveita a sessão se ela for do cliente; senão cria uma nova
     async obterOuCriarSessao(cliId, sessaoId) {
         if (sessaoId) {
             const [rows] = await pool.query(
-                `SELECT ses_id AS id, ses_interacao_id AS interacaoId
-                   FROM chat_sessao
-                  WHERE ses_id = ? AND ses_cli_id = ?`,
+                `SELECT ses_id AS id
+               FROM chat_sessao
+              WHERE ses_id = ? AND ses_cli_id = ?`,
                 [sessaoId, cliId]
             );
             if (rows.length) return rows[0];
@@ -20,17 +19,9 @@ class ChatModel {
             'INSERT INTO chat_sessao (ses_cli_id) VALUES (?)',
             [cliId]
         );
-        return { id: resultado.insertId, interacaoId: null };
+        return { id: resultado.insertId };
     }
 
-    async atualizarInteracao(sessaoId, interacaoId) {
-        await pool.query(
-            'UPDATE chat_sessao SET ses_interacao_id = ? WHERE ses_id = ?',
-            [interacaoId, sessaoId]
-        );
-    }
-
-    // Retorna o id da mensagem criada
     async salvarMensagem(sessaoId, remetente, conteudo, produtoIds = null) {
         const [resultado] = await pool.query(
             `INSERT INTO chat_mensagem (msg_ses_id, msg_remetente, msg_conteudo, msg_produtos)
@@ -40,9 +31,8 @@ class ChatModel {
         return resultado.insertId;
     }
 
-    // Produtos comprados pelo cliente, do mais recente para o mais antigo
     async buscarPedidosRecentes(cliId, limite) {
-        const limiteInt = parseInt(limite, 10) || 10; // Garante que é número
+        const limiteInt = parseInt(limite, 10) || 10;
 
         const [rows] = await pool.query(
             `SELECT pr.prd_id AS id,
@@ -65,11 +55,10 @@ class ChatModel {
         return rows;
     }
 
-    // Busca por nome do produto ou da categoria (qualquer um dos termos)
     async buscarProdutosPorTermos(termos, limite) {
         if (!termos || !termos.length) return [];
 
-        const limiteInt = parseInt(limite, 10) || 10; // Garante que é número
+        const limiteInt = parseInt(limite, 10) || 10;
 
         const condicoes = termos
             .map(() => '(pr.prd_nome LIKE ? OR c.cat_nome LIKE ?)')
@@ -93,7 +82,6 @@ class ChatModel {
         return rows;
     }
 
-    //Adicione este método no seu ChatModel
     async buscarHistoricoMensagens(sessaoId) {
         const [rows] = await pool.query(
             `SELECT msg_remetente AS remetente, msg_conteudo AS conteudo
@@ -103,7 +91,6 @@ class ChatModel {
                 LIMIT 10`,
             [sessaoId]
         );
-        // Inverte para ficar da mais antiga para a mais recente
         return rows.reverse();
     }
 
@@ -130,6 +117,24 @@ class ChatModel {
           ORDER BY r.rec_score DESC
           LIMIT ?`,
             [cliId, limite]
+        );
+        return rows;
+    }
+
+    async buscarVariacoesPorProdutos(produtoIds) {
+        if (!produtoIds || !produtoIds.length) return [];
+
+        const [rows] = await pool.query(
+            `SELECT v.vpr_prd_id AS produtoId,
+                v.vpr_id AS id,
+                v.vpr_cor AS cor,
+                v.vpr_tamanho AS tamanho,
+                e.est_quantidade AS estoque
+           FROM variacao_produto v
+           JOIN estoque e on est_vpr_id = v.vpr_id
+          WHERE v.vpr_prd_id IN (?)
+          ORDER BY v.vpr_prd_id, v.vpr_id`,
+            [produtoIds]
         );
         return rows;
     }

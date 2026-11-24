@@ -30,5 +30,3 @@ async function feedback(req, res) {
 }
 
 module.exports = { processar, feedback };
-
-module.exports = { processar, feedback };
