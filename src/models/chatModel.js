@@ -39,6 +39,7 @@ class ChatModel {
         );
         return resultado.insertId;
     }
+    
 
     // Produtos comprados pelo cliente, do mais recente para o mais antigo
     async buscarPedidosRecentes(cliId, limite) {
