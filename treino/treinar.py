@@ -13,13 +13,9 @@ TOP_N = 8
 
 from pathlib import Path
 
-env_path = Path(__file__).resolve().parent.parent / '.env'
-if env_path.exists():
-    for linha in env_path.read_text(encoding='utf-8').splitlines():
-        linha = linha.strip()
-        if linha and not linha.startswith('#') and '=' in linha:
-            chave, valor = linha.split('=', 1)
-            os.environ.setdefault(chave.strip(), valor.strip().strip('"').strip("'"))
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent.parent / '.env')
 
 con = pymysql.connect(
     host=os.getenv('DB_HOST', 'localhost'),
