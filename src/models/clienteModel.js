@@ -182,7 +182,7 @@ class ClienteModel {
         const conexao = await pool.getConnection();
 
         try {
-            const [linha] = await conexao.execute(`SELECT cli_nome, cli_genero, cli_dataNasc, cli_telefone, cli_email, cli_cpf FROM cliente WHERE cli_id = ?`, [id]);
+            const [linha] = await conexao.execute(`SELECT cli_nome, cli_genero, cli_dataNasc, cli_telefone, cli_ranking, cli_email, cli_cpf FROM cliente WHERE cli_id = ?`, [id]);
 
             return linha[0];
         } catch (error) {
@@ -199,7 +199,7 @@ class ClienteModel {
     }
 
     async dadosCadastrais(clienteId){
-        const [linhas] = await pool.execute(`SELECT cli_nome, cli_email, cli_telefone, cli_dataNasc, cli_genero, cli_cpf FROM cliente WHERE cli_id = ?`, [clienteId]);
+        const [linhas] = await pool.execute(`SELECT cli_nome, cli_ranking, cli_email, cli_telefone, cli_dataNasc, cli_genero, cli_cpf FROM cliente WHERE cli_id = ?`, [clienteId]);
         return linhas[0];
     }
 
@@ -235,7 +235,7 @@ class ClienteModel {
     }
 
         async listarTodos(filtros = {}) {
-        let sql = `SELECT cli_id, cli_cpf, cli_nome, cli_email, cli_telefone, cli_dataNasc, cli_genero, cli_ativo
+        let sql = `SELECT cli_id, cli_cpf, cli_nome, cli_ranking, cli_email, cli_telefone, cli_dataNasc, cli_genero, cli_ativo
                     FROM cliente WHERE 1=1`;
         const parametros = [];
 

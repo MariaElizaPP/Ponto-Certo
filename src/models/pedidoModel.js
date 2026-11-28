@@ -10,7 +10,14 @@ class PedidoModel {
         try {
             await conexao.beginTransaction();
 
-            const crrId = await this.validarCarrinhoAtivo(conexao, itens);   // substitui a conciliação
+            const crrId = await this.validarCarrinhoAtivo(conexao, itens);
+
+            // RN0032
+            const alteracoes = await this.conciliarEstoqueCarrinho(conexao, itens);
+            if (alteracoes.length > 0) {
+                await conexao.commit();   // confirma os ajustes do carrinho e do bloqueio
+                return { conflito: true, alteracoes };
+            }
 
             for (const c of cuponsComputados) {
                 if (await cupomModel.usado(conexao, c.cpm_id)) {
@@ -168,19 +175,28 @@ class PedidoModel {
         return status.stp_id;
     }
 
-    /*async conciliarEstoqueCarrinho(conexao, itens) {
+    async conciliarEstoqueCarrinho(conexao, itens) {
         const alteracoes = [];
         const ordenados = [...itens].sort((a, b) => a.itm_vpr_id - b.itm_vpr_id);
 
         for (const item of ordenados) {
             const [[estoque]] = await conexao.execute(
-                `SELECT est_quantidade FROM estoque WHERE est_vpr_id = ? FOR UPDATE`,
+                `SELECT est_quantidade, est_bloqueado FROM estoque WHERE est_vpr_id = ? FOR UPDATE`,
                 [item.itm_vpr_id]
             );
-            const disponivel = estoque ? estoque.est_quantidade : 0;
+
+            const quantidade = estoque ? estoque.est_quantidade : 0;
+            const bloqueado = estoque ? estoque.est_bloqueado : 0;
+
+            // O que este carrinho pode levar: estoque menos o que os OUTROS carrinhos reservaram
+            const bloqueadoPorOutros = Math.max(bloqueado - item.itm_quantidade, 0);
+            const disponivel = Math.max(quantidade - bloqueadoPorOutros, 0);
+
             if (disponivel >= item.itm_quantidade) continue;
 
-            if (disponivel <= 0) {
+            const liberar = item.itm_quantidade - disponivel;
+
+            if (disponivel === 0) {
                 await conexao.execute(
                     `DELETE FROM item_carrinho WHERE itm_crr_id = ? AND itm_vpr_id = ?`,
                     [item.crr_id, item.itm_vpr_id]
@@ -192,16 +208,26 @@ class PedidoModel {
                 );
             }
 
+            // Devolve ao bloqueio a parte que deixou de existir
+            await conexao.execute(
+                `UPDATE estoque SET est_bloqueado = GREATEST(est_bloqueado - ?, 0) WHERE est_vpr_id = ?`,
+                [liberar, item.itm_vpr_id]
+            );
+
             alteracoes.push({
                 itm_vpr_id: item.itm_vpr_id,
                 prd_nome: item.prd_nome,
-                tipo: disponivel <= 0 ? 'REMOVIDO' : 'QUANTIDADE_AJUSTADA',
+                tipo: disponivel === 0 ? 'REMOVIDO' : 'QUANTIDADE_AJUSTADA',
                 quantidadeAnterior: item.itm_quantidade,
-                quantidadeAtual: Math.max(disponivel, 0)
+                quantidadeAtual: disponivel,
+                mensagem: disponivel === 0
+                    ? `"${item.prd_nome}" ficou indisponível e foi removido do carrinho.`
+                    : `A quantidade de "${item.prd_nome}" foi ajustada de ${item.itm_quantidade} para ${disponivel} por falta de estoque.`
             });
         }
+
         return alteracoes;
-    }*/
+    }
 
     async baixarEstoque(conexao, itens) {
         const ordenados = [...itens].sort((a, b) => a.itm_vpr_id - b.itm_vpr_id);
@@ -257,7 +283,7 @@ class PedidoModel {
         );
         return pedido;
     }
-   
+
     async mudarStatus(pedId, statusId) {
         await pool.execute(
             `UPDATE pedidos SET ped_stp_id = ? WHERE ped_id = ?`,
@@ -327,11 +353,11 @@ class PedidoModel {
     }
 
     async listarStatus() {
-    const [linhas] = await pool.execute(
-        `SELECT stp_id, stp_status FROM status_pedidos ORDER BY stp_id`
-    );
-    return linhas;
-}
+        const [linhas] = await pool.execute(
+            `SELECT stp_id, stp_status FROM status_pedidos ORDER BY stp_id`
+        );
+        return linhas;
+    }
 
 }
 

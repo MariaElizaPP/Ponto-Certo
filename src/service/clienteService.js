@@ -158,6 +158,7 @@ class UserService {
             dadosCadastrais:{
                 nome: dadosCadastrais.cli_nome,
                 genero: dadosCadastrais.cli_genero,
+                ranking: dadosCadastrais.cli_ranking,
                 dataNasc: dataFormatada,
                 telefone: dadosCadastrais.cli_telefone,
                 email: dadosCadastrais.cli_email,
@@ -204,6 +205,7 @@ class UserService {
 
         return {
             nome: cliente.cli_nome,
+            ranking: cliente.cli_ranking,
             dataNascimento: dataFormatada,
             genero: cliente.cli_genero,
             telefone: cliente.cli_telefone,

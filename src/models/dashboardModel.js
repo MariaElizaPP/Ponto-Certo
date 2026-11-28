@@ -1,14 +1,14 @@
 const pool = require('../config/database');
-// Define uma constante com os status de pedidos que devem entrar na contagem financeira do dashboard
 const STATUS_CONTABILIZADOS = ['APROVADA', 'EM TRANSPORTE', 'ENTREGUE'];
 
 class DashboardModel {
 
-    async vendas({ categorias, dataInicio, dataFimExclusiva }) {
+    async vendas({ categorias, dataInicio, dataFimExclusiva, agrupamento = 'mes' }) {
+        const formato = agrupamento === 'dia' ? '%Y-%m-%d' : '%Y-%m';
+
         const sql = `
             SELECT
-            -- Agrupa e formata a data do pedido no padrão ano-mês (ex: '2026-03')
-                DATE_FORMAT(p.ped_realizadoEm, '%Y-%m') AS mes_ano,
+                DATE_FORMAT(p.ped_realizadoEm, '${formato}') AS periodo,
                 c.cat_id,
                 c.cat_nome,
                 SUM(ip.itm_quantidade * ip.itm_precoUnitario) AS total
@@ -22,15 +22,14 @@ class DashboardModel {
               AND p.ped_realizadoEm >= ?
               AND p.ped_realizadoEm <  ?
               AND c.cat_id IN (?)
-            GROUP BY mes_ano, c.cat_id, c.cat_nome
-            ORDER BY mes_ano, c.cat_nome`;
+            GROUP BY periodo, c.cat_id, c.cat_nome
+            ORDER BY periodo, c.cat_nome`;
 
         const [rows] = await pool.query(sql, [
             STATUS_CONTABILIZADOS, dataInicio, dataFimExclusiva, categorias
         ]);
         return rows;
     }
-
 }
 
-module.exports = {DashboardModel}
+module.exports = { DashboardModel };

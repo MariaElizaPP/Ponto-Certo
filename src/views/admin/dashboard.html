@@ -38,8 +38,12 @@
                     <h2 class="titulo-grafico">Análise de Vendas</h2>
 
                     <div class="selects-filtros">
-                        <h3 class="titulo-filtro" id="inicio">De</h3>
-                        <select id="mesInicio" class="mes">
+
+                        <h3 class="titulo-filtro">De</h3>
+                        <select class="dia" id="diaInicio">
+                            <option value="">Dia</option>
+                        </select>
+                        <select class="mes" id="mesInicio">
                             <option class="placeholder" value="01" disabled selected hidden>Mês</option>
                             <option class="mes" value="01">Jan</option>
                             <option class="mes" value="02">Fev</option>
@@ -55,8 +59,14 @@
                             <option class="mes" value="12">Dez</option>
                         </select>
 
-                        <h3 class="titulo-filtro" id="fim">Até</h3>
-                        <select id="mesFim" class="mes">
+                        <select class="ano" id="anoInicio"><option value="">Ano</option></select>
+
+
+                        <h3 class="titulo-filtro">Até</h3>
+                        <select class="dia" id="diaFim">
+                            <option value="">Dia</option>
+                        </select>
+                        <select class="mes" id="mesFim">
                             <option class="placeholder" value="12" disabled selected hidden>Mês</option>
                             <option class="mes" value="01">Jan</option>
                             <option class="mes" value="02">Fev</option>
@@ -71,14 +81,8 @@
                             <option class="mes" value="11">Nov</option>
                             <option class="mes" value="12">Dez</option>
                         </select>
+                        <select class="ano" id="anoFim"><option value="">Ano</option></select>
 
-                        <h3 class="titulo-filtro">Ano</h3>
-                        <select class="ano" id="ano">
-                            <option disabled selected hidden value="2026">Ano</option>
-                            <option class="ano" value="2026">2026</option>
-                            <option class="ano" value="2025">2025</option>
-                            <option class="ano" value="2024">2024</option>
-                        </select>
 
                         <button type="button" class="btn-filtar" id="filtrar">Filtrar</button>
                         <button type="button" class="btn-filtar" id="exportar">Exportar para CSV</button>
@@ -104,7 +108,7 @@
     </div>
 
 
-    
+
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/public/js/dashboard.js"></script>

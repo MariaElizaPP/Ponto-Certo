@@ -9,22 +9,83 @@ const listaCategorias = document.getElementById('listaCategorias');
 const todasOpcoes = document.getElementById('todas-opcoes');
 let myChart = null;
 
-// Monta os parâmetros. Retorna null se o preenchimento estiver incompleto.
-function filtros() {
-    const mesInicio = document.getElementById('mesInicio').value;
-    const mesFim = document.getElementById('mesFim').value;
-    const ano = document.getElementById('ano').value;
-    const params = new URLSearchParams();
+function preencherAnos(idSelect) {
+    const select = document.getElementById(idSelect);
+    const anoAtual = new Date().getFullYear();
+    for (let a = anoAtual; a >= anoAtual - 3; a--) {
+        const opcao = document.createElement('option');
+        opcao.value = String(a);
+        opcao.textContent = a;
+        select.appendChild(opcao);
+    }
+}
+preencherAnos('anoInicio');
+preencherAnos('anoFim');
 
-    if ((mesInicio || mesFim) && !ano) {
-        erro.textContent = 'Selecione o ano.';
-        return null;
+function atualizarDias(sufixo) {
+    const select = document.getElementById('dia' + sufixo);
+    const mes = Number(document.getElementById('mes' + sufixo).value);
+    const ano = Number(document.getElementById('ano' + sufixo).value) || 2024; 
+
+    const totalDias = mes ? new Date(ano, mes, 0).getDate() : 31;
+    const diaAnterior = select.value;
+
+    select.innerHTML = '<option value="">Dia</option>';
+    for (let d = 1; d <= totalDias; d++) {
+        const opcao = document.createElement('option');
+        opcao.value = String(d).padStart(2, '0');
+        opcao.textContent = d;
+        select.appendChild(opcao);
     }
 
-    // Só o ano: janeiro a dezembro. Mês vazio completa o lado que faltou.
-    if (ano) {
-        params.append('dataInicio', `${ano}-${mesInicio || '01'}`);
-        params.append('dataFinal', `${ano}-${mesFim || '12'}`);
+    if (diaAnterior && Number(diaAnterior) <= totalDias) {
+        select.value = diaAnterior;
+    }
+}
+
+['Inicio', 'Fim'].forEach(sufixo => {
+    document.getElementById('mes' + sufixo).addEventListener('change', () => atualizarDias(sufixo));
+    document.getElementById('ano' + sufixo).addEventListener('change', () => atualizarDias(sufixo));
+    atualizarDias(sufixo); 
+});
+
+function lerLado(sufixo) {
+    return {
+        dia: document.getElementById('dia' + sufixo).value,
+        mes: document.getElementById('mes' + sufixo).value,
+        ano: document.getElementById('ano' + sufixo).value
+    };
+}
+
+function filtros() {
+    const ini = lerLado('Inicio');
+    const fim = lerLado('Fim');
+    const params = new URLSearchParams();
+
+    if ((ini.mes || ini.dia) && !ini.ano) {
+        erro.textContent = 'Selecione o ano de início.';
+        return null;
+    }
+    if ((fim.mes || fim.dia) && !fim.ano) {
+        erro.textContent = 'Selecione o ano de fim.';
+        return null;
+    }
+    if ((ini.dia && !ini.mes) || (fim.dia && !fim.mes)) {
+        erro.textContent = 'Selecione o mês do dia escolhido.';
+        return null;
+    }
+    if (ini.dia || fim.dia) {
+        if (!ini.dia || !ini.mes || !ini.ano || !fim.dia || !fim.mes || !fim.ano) {
+            erro.textContent = 'Para filtrar por dia, informe dia, mês e ano do início e do fim.';
+            return null;
+        }
+    }
+
+    if (ini.ano) {
+        params.append('dataInicio', `${ini.ano}-${ini.mes || '01'}` + (ini.dia ? `-${ini.dia}` : ''));
+    }
+    if (fim.ano) {
+        params.append('dataFinal', `${fim.ano}-${fim.mes || '12'}` + (fim.dia ? `-${fim.dia}` : ''));
     }
 
     const selecionadas = [...document.querySelectorAll('.cat-check:checked')].map(c => c.value);
@@ -86,7 +147,12 @@ async function carregarGrafico() {
         options: {
             interaction: { mode: 'nearest', intersect: true },
             scales: {
-                x: { title: { display: true, text: 'Período (mês/ano)' } },
+                x: {
+                    title: {
+                        display: true,
+                        text: dados.granularidade === 'dia' ? 'Período (dia/mês/ano)' : 'Período (mês/ano)'
+                    }
+                },
                 y: {
                     beginAtZero: true,
                     title: { display: true, text: 'Vendas (R$)' },

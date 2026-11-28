@@ -34,6 +34,7 @@ async function carregarDadosCliente() {
 
         document.getElementById('nome').textContent = cliente.dadosCadastrais.nome ?? '';
         document.getElementById('data-nascimento').textContent = dataFormatada?? '';
+        document.getElementById('ranking').textContent = cliente.dadosCadastrais.ranking ?? '-';
         document.getElementById('genero').textContent = GENERO_LABEL[cliente.dadosCadastrais.genero] ?? '';
         document.getElementById('email').textContent = cliente.dadosCadastrais.email ?? '';
         document.getElementById('cpf').textContent = cpfFormatado ?? '';

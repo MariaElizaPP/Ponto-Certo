@@ -13,6 +13,7 @@ window.addEventListener('pageshow', function (e) {
 
 document.addEventListener('DOMContentLoaded', function () {
     carregarDadosPagamento();
+    exibirAlertaEstoque();
 });
 
 document.getElementById('botao-finalizar').addEventListener('click', function () {
@@ -38,6 +39,27 @@ document.getElementById('lista-cartoes').addEventListener('change', function (e)
         selecionarCartao(e.target);
     }
 });
+
+function exibirAlertaEstoque() {
+    const alerta = sessionStorage.getItem('alertaEstoque');
+    if (!alerta) return;
+
+    sessionStorage.removeItem('alertaEstoque');
+    const { mensagem, itens } = JSON.parse(alerta);
+    mostrarToast(`${mensagem} ${itens.join(' ')}`, 'erro', 8000);
+}
+
+
+function tratarConflitoEstoque(resposta, resultado) {
+    if (resposta.status !== 409 || !resultado.alteracoes) return false;
+
+    sessionStorage.setItem('alertaEstoque', JSON.stringify({
+        mensagem: resultado.mensagem,
+        itens: resultado.alteracoes.map(a => a.mensagem)
+    }));
+    window.location.href = '/carrinho.html';
+    return true;
+}
 
 async function carregarDadosPagamento() {
     if (!clienteId) {
@@ -353,6 +375,7 @@ async function finalizarCompra() {
         });
 
         const resultado = await response.json().catch(() => ({}));
+        if (tratarConflitoEstoque(res, resultado)) return;
 
         if (!response.ok) {
             exibirErroServidor(resultado.mensagem || 'Erro ao finalizar o pedido.');
@@ -387,16 +410,17 @@ function limparErroCartoes() {
     document.getElementById('mensagem-erro-cartoes').textContent = '';
 }
 
-function mostrarToast(mensagem, tipo = 'erro') {
+function mostrarToast(mensagem, tipo = 'erro', duracao = 3000) {
     const toast = document.getElementById('toast');
     toast.textContent = mensagem;
     toast.className = `toast mostrar ${tipo}`;
 
     setTimeout(() => {
         toast.className = 'toast';
-    }, 3000);
+    }, duracao);
 }
 
 function exibirErroServidor(mensagem) {
     mostrarToast(mensagem, 'erro');
 }
+

@@ -92,6 +92,11 @@ if popularidade.max() > 0:
 scores = base @ similaridade + F + PESO_POPULARIDADE * popularidade  # F: 👍 sobe e 👎 desce o próprio produto
 scores[C > 0] = -np.inf                                               # nunca recomenda o que já comprou
 
+perfil_compra = C.sum(axis=1) 
+ordem = np.argsort(-perfil_compra)
+ranking_pos = np.empty_like(ordem)
+ranking_pos[ordem] = np.arange(1, len(perfil_compra) + 1)
+
 # 5) Grava a nova versão e as recomendações
 with con.cursor() as cur:
     cur.execute(
@@ -117,6 +122,15 @@ with con.cursor() as cur:
     cur.execute(
         'UPDATE chat_mensagem SET msg_feedback_mdv_id = %s WHERE msg_feedback IS NOT NULL AND msg_feedback_mdv_id IS NULL',
         (mdv_id,),
+    )
+
+    dados_ranking = [
+        (int(ranking_pos[idx_cli[c]]), c)
+        for c in clientes
+    ]
+    cur.executemany(
+        'UPDATE cliente SET cli_ranking = %s WHERE cli_id = %s',
+        dados_ranking,
     )
 con.commit()
 

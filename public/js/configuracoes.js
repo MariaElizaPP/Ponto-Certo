@@ -85,9 +85,10 @@ async function carregarConfiguracoes() {
 
 function preencherPerfil(dados) {
     document.getElementById('perfil-nome').textContent = dados.nome ?? '',
-        document.getElementById('perfil-genero').textContent = GENERO_LABEL[dados.genero] ?? dados.genero ?? '';
+    document.getElementById('perfil-ranking').textContent = dados.ranking ?? '',
+    document.getElementById('perfil-genero').textContent = GENERO_LABEL[dados.genero] ?? dados.genero ?? '';
     document.getElementById('perfil-telefone').textContent = formatarTelefone(dados.telefone),
-        document.getElementById('perfil-cpf').textContent = formatarCpf(dados.cpf) ?? '';
+    document.getElementById('perfil-cpf').textContent = formatarCpf(dados.cpf) ?? '';
 }
 
 function preencherEnderecos(enderecos) {

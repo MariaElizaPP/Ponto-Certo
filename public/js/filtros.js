@@ -101,6 +101,7 @@ function renderizarTabela(clientes) {
         linha.innerHTML = `
             <td>${mascararCpf(cliente.cli_cpf)}</td>
             <td>${cliente.cli_nome}</td>
+            <td>${cliente.cli_ranking}</td>
             <td>${cliente.cli_email}</td>
             <td>${mascararTelefone(cliente.cli_telefone)}</td>
             <td>${dataFormatada}</td>

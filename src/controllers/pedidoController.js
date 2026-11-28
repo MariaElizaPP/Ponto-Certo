@@ -38,11 +38,10 @@ async function finalizarPedido(req, res) {
     } catch (error) {
         console.error(error);
 
-        if (error.status) {
-            return res.status(error.status).json({ mensagem: error.mensagem, alteracoes: error.alteracoes });
-        }
-
-        return res.status(500).json({ mensagem: 'Erro ao finalizar o pedido.' });
+        return res.status(error.status || 500).json({
+            mensagem: error.mensagem || 'Erro ao finalizar o pedido',
+            alteracoes: error.alteracoes
+        });
     }
 }
 
@@ -162,4 +161,4 @@ async function listarStatus(req, res) {
     }
 }
 
-module.exports = { listarDadosPagamento, finalizarPedido, historico, atualizarStatus, cancelarPedido, listarPedidos,listarStatus }
+module.exports = { listarDadosPagamento, finalizarPedido, historico, atualizarStatus, cancelarPedido, listarPedidos, listarStatus }
