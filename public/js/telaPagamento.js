@@ -13,7 +13,6 @@ window.addEventListener('pageshow', function (e) {
 
 document.addEventListener('DOMContentLoaded', function () {
     carregarDadosPagamento();
-    exibirAlertaEstoque();
 });
 
 document.getElementById('botao-finalizar').addEventListener('click', function () {
@@ -40,18 +39,10 @@ document.getElementById('lista-cartoes').addEventListener('change', function (e)
     }
 });
 
-function exibirAlertaEstoque() {
-    const alerta = sessionStorage.getItem('alertaEstoque');
-    if (!alerta) return;
-
-    sessionStorage.removeItem('alertaEstoque');
-    const { mensagem, itens } = JSON.parse(alerta);
-    mostrarToast(`${mensagem} ${itens.join(' ')}`, 'erro', 8000);
-}
-
-
+// RN0032: se o estoque mudou, guarda o alerta e leva o cliente ao carrinho,
+// onde o carrinho.js exibe a mensagem (exibirAlertaEstoque).
 function tratarConflitoEstoque(resposta, resultado) {
-    if (resposta.status !== 409 || !resultado.alteracoes) return false;
+    if (resposta.status !== 409 || !Array.isArray(resultado.alteracoes)) return false;
 
     sessionStorage.setItem('alertaEstoque', JSON.stringify({
         mensagem: resultado.mensagem,
@@ -375,7 +366,9 @@ async function finalizarCompra() {
         });
 
         const resultado = await response.json().catch(() => ({}));
-        if (tratarConflitoEstoque(res, resultado)) return;
+
+        // RN0032: antes de qualquer outro tratamento da resposta
+        if (tratarConflitoEstoque(response, resultado)) return;
 
         if (!response.ok) {
             exibirErroServidor(resultado.mensagem || 'Erro ao finalizar o pedido.');
@@ -423,4 +416,3 @@ function mostrarToast(mensagem, tipo = 'erro', duracao = 3000) {
 function exibirErroServidor(mensagem) {
     mostrarToast(mensagem, 'erro');
 }
-

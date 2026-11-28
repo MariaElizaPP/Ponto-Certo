@@ -10,7 +10,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
     await carregarCarrinho();
+    exibirAlertaEstoque();
 });
+
+function exibirAlertaEstoque() {
+    const alerta = sessionStorage.getItem('alertaEstoque');
+    if (!alerta) return;
+
+    sessionStorage.removeItem('alertaEstoque');
+    const { mensagem, itens } = JSON.parse(alerta);
+    mostrarToast(`${mensagem} ${itens.join(' ')}`, 'erro', 8000);
+}
 
 async function carregarCarrinho() {
     try {
@@ -312,14 +322,14 @@ async function verificarNotificacoes() {
     }
 }
 
-function mostrarToast(mensagem, tipo = 'erro') {
+function mostrarToast(mensagem, tipo = 'erro', duracao = 3000) {
     const toast = document.getElementById('toast');
     toast.textContent = mensagem;
     toast.className = `toast mostrar ${tipo}`;
 
     setTimeout(() => {
         toast.className = 'toast';
-    }, 3000);
+    }, duracao);
 }
 
 function exibirErroServidor(mensagem) {
