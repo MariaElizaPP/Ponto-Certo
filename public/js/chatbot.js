@@ -18,11 +18,22 @@ botaoFechar.addEventListener('click', function () {
     chatbot.classList.remove('aberto');
 });
 
+const URL_PRODUTO = 'http://localhost:3000/index.html?id=';
+
+function renderizarMarkdown(texto) {
+    // troca (produto:12) pela URL real ANTES de sanitizar
+    const comLinks = texto.replace(/\]\(produto:(\d+)\)/g, `](${URL_PRODUTO}$1)`);
+    return DOMPurify.sanitize(marked.parse(comLinks, { breaks: true }));
+}
+
 function adicionarMensagemUsuario(texto) {
     const novaMensagem = document.createElement('li');
     novaMensagem.classList.add('mensagem', 'mensagem-usuario');
-    novaMensagem.innerHTML = `<p>${texto}</p>`;
 
+    const p = document.createElement('p');
+    p.textContent = texto; // textContent evita XSS na mensagem do usuário
+
+    novaMensagem.appendChild(p);
     listaMensagens.appendChild(novaMensagem);
     listaMensagens.scrollTop = listaMensagens.scrollHeight;
 }
@@ -45,11 +56,11 @@ function adicionarMensagemBot(texto, mensagemId) {
     }
 
     novaMensagem.innerHTML = `
-        <div class="conteudo-bot">
-            <p>${texto}</p>
-            ${htmlFeedback}
-        </div>
-    `;
+    <div class="conteudo-bot">
+        <div class="texto-bot">${renderizarMarkdown(texto)}</div>
+        ${htmlFeedback}
+    </div>
+`;
  
     listaMensagens.appendChild(novaMensagem);
     listaMensagens.scrollTop = listaMensagens.scrollHeight;
@@ -142,6 +153,8 @@ async function enviarMensagem() {
         adicionarMensagemBot('Desculpe, ocorreu um erro ao conectar com o assistente. Tente novamente mais tarde.');
     }
 }
+
+
 
 botaoEnviar.addEventListener('click', enviarMensagem);
 

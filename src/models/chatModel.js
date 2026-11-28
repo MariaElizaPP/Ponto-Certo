@@ -30,6 +30,7 @@ class ChatModel {
         );
         return resultado.insertId;
     }
+    
 
     async buscarPedidosRecentes(cliId, limite) {
         const limiteInt = parseInt(limite, 10) || 10;
