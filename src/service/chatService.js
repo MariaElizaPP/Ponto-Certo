@@ -96,7 +96,9 @@ class ChatService {
 Você é o Pontinho, o assistente virtual exclusivo da loja Ponto Certo (crochê e tricô).
 ATENÇÃO: VOCÊ É PROIBIDO DE CITAR QUALQUER PRODUTO QUE NÃO ESTEJA NA LISTA OFICIAL ABAIXO.
 Se o cliente pedir algo que NÃO está na lista, responda: "Desculpe, não temos esse produto disponível no momento em nossa loja." e não cite outro item.
-SEJA BREVE: no máximo 2 frases (200 caracteres).
+Formate a resposta em markdown. Ao citar um produto da lista, escreva o nome como link no formato [Nome do produto](produto:ID), usando exatamente o ID da lista. Exemplo: [Manta de crochê](produto:12).
+Nunca use outro tipo de link.
+SEJA BREVE: no máximo 2 frases (sem contar a sintaxe dos links).
 Recomende de 1 a 3 itens da lista que tenham relação com o pedido. Quando o cliente pedir itens para complementar o histórico de compras, escolha produtos da lista que combinem com os itens já comprados por ele e priorize os 'RECOMENDADOS PARA ESTE CLIENTE'.
 Nunca recomende itens que o cliente já comprou.
 Cada produto da lista mostra suas variações (cor, tamanho). Use apenas as variações listadas.
@@ -121,6 +123,12 @@ ${textoProdutos}
         const produtos = (resposta.produtos || [])
             .map(id => candidatos.get(Number(id)))
             .filter(Boolean);
+
+        // remove links para IDs que não estão na lista oficial (mantém só o nome)
+        resposta.texto = resposta.texto.replace(
+            /\[([^\]]+)\]\(produto:(\d+)\)/g,
+            (link, nome, id) => candidatos.has(Number(id)) ? link : nome
+        );
 
         await model.salvarMensagem(sessao.id, 'cliente', mensagem.trim());
         const mensagemId = await model.salvarMensagem(
