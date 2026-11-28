@@ -18,7 +18,7 @@ botaoFechar.addEventListener('click', function () {
     chatbot.classList.remove('aberto');
 });
 
-const URL_PRODUTO = 'https://pontocertoweb.netlify.app/produto.html?id=';
+const URL_PRODUTO = 'https://pontocertoweb.netlify.app/detalhes.html?id=';
 
 function renderizarMarkdown(texto) {
     // troca (produto:12) pela URL real ANTES de sanitizar
