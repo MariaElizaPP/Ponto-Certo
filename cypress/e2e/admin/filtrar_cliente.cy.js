@@ -8,17 +8,20 @@ describe('Filtrar Cliente', ()=>{
     it('RF0024 - Consulta de clientes:Filtrar por gênero', () =>{
         cy.get('input[name="genero"][value="M"]').check();
         cy.get('#aplicarFiltro').click();
+        cy.pause();
     })
 
     it('RF0024 - Consulta de clientes:Filtrar por data de nascimento', () =>{
         cy.get('#data_nascimento').type('2008-02-21');
         cy.get('#aplicarFiltro').click();
+        cy.pause();
     })
 
     it('RF0024 - Consulta de clientes:Filtrar por gênero e data de nascimento', () =>{
         cy.get('input[name="genero"][value="M"]').check();
         cy.get('#data_nascimento').type('2008-02-21');
         cy.get('#aplicarFiltro').click();
+        cy.pause();
     })
 
      it('RF0024 - Consulta de clientes: Buscar cliente pela barra de busca', () => {
@@ -30,6 +33,7 @@ describe('Filtrar Cliente', ()=>{
                 expect(nome.toLowerCase()).to.include('maria');
             });
         });
+        cy.pause();
     })
 
     it('RF0024 - Consulta de clientes: Filtrar por gênero e buscar pela barra de busca', () => {
@@ -43,6 +47,7 @@ describe('Filtrar Cliente', ()=>{
                 expect(nome.toLowerCase()).to.include('maria');
             });
         });
+        cy.pause();
     })
 
     it('RF0024 - Consulta de clientes: Limpar busca restaura a lista completa', () => {
@@ -53,6 +58,7 @@ describe('Filtrar Cliente', ()=>{
             cy.get('#buscaCliente').clear();
             cy.get('.tabela-master tbody tr').should('have.length', totalInicial);
         });
+        cy.pause();
     })
 
 
