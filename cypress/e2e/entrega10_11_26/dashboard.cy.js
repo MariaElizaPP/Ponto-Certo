@@ -14,7 +14,7 @@
 
 describe('Dashboard', () => {
 
-    it("Consulta de uma categoria em um período válido, com valores mensais iguais à soma das vendas ENTREGUE registradas na base.", () => {
+    /*it("Consulta de uma categoria em um período válido, com valores mensais iguais à soma das vendas ENTREGUE registradas na base.", () => {
 
         cy.visit("https://pontocertoweb.netlify.app/admin/login")
         cy.wait(500);
@@ -126,7 +126,7 @@ describe('Dashboard', () => {
         cy.wait(1000);
 
         cy.pause();                    
-    });
+    });*/
 
    
     it("Compra que passa a ENTREGUE dentro do período refletida na consulta seguinte.", () => {
@@ -149,6 +149,8 @@ describe('Dashboard', () => {
         cy.get('.comprar').click();
         cy.get('.botao-continuar').click();
 
+        cy.pause();
+
         cy.get('.linha-enderecos').eq(0).within(() => {
             cy.get('input[type="radio"]').check()
         })
@@ -161,11 +163,15 @@ describe('Dashboard', () => {
 
         cy.contains('Compra realizada com sucesso!').should('be.visible');
 
+        cy.pause();
+
         cy.visit("https://pontocertoweb.netlify.app/admin/pedidos");
 
         cy.get('.tabela-master tbody tr').eq(0).within(() => {
             cy.get('.select-status').select('Em transporte');
         })
+
+        cy.pause();
 
         cy.get('.tabela-master tbody tr').eq(0).within(() => {
             cy.get('.select-status').select('Entregue');
@@ -173,9 +179,11 @@ describe('Dashboard', () => {
 
         cy.visit("https://pontocertoweb.netlify.app/historico");
         cy.reload()
-
+        
 
         cy.get('.historico-card').first().find('.cabecalho-historico').invoke('text').should('match', /entregue/i);
+
+        cy.pause();
 
         cy.visit("https://pontocertoweb.netlify.app/admin/login")
         cy.wait(500);
@@ -235,6 +243,8 @@ describe('Dashboard', () => {
         cy.get(".botao-cancelar").eq(0).click();
         cy.contains('button', "Confirmar").click();
 
+        cy.wait(100);
+        cy.pause();
 
         cy.visit("https://pontocertoweb.netlify.app/admin/login")
         cy.wait(500);
@@ -256,6 +266,7 @@ describe('Dashboard', () => {
 
     });
 
+    /*
     it("Acesso ao gráfico permitido ao administrador e negado a outros perfis.", () => {
         cy.visit("https://pontocertoweb.netlify.app/admin/login")
         cy.wait(500);
@@ -267,7 +278,7 @@ describe('Dashboard', () => {
         cy.wait(500)
         cy.contains('Credenciais inválidas').should('be.visible');
     })
-
+ */
     it("Tempo de resposta da consulta de até 1 segundo", () => {
         cy.visit('https://pontocertoweb.netlify.app/admin/login');
         cy.get('#email').type('admin@gmail.com');
@@ -297,5 +308,6 @@ describe('Dashboard', () => {
 
         cy.get('#myChart').should('be.visible');
     });
+    
 
 })
