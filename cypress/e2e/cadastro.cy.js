@@ -5,38 +5,76 @@ describe('Cadastro cliente', () => {
     })
 
     it('RF0021 - Cadastrar cliente', () => {
-        cy.get('input[name="nome"]').type('Joana Marlene Jesus');
+        cy.pause();
+        cy.get('input[name="nome"]').type('Raquel Oliveira');
+        cy.wait(4000);
         cy.get('input[id="data-nascimento"]').type('2008-02-21');
-        cy.get('input[id="cpf"]').type('98446774089');
+        cy.wait(4000);
+        cy.get('input[id="cpf"]').type('98488774089');
+        cy.wait(4000);
         cy.get('select[id="genero"]').select('Mulher');
-        cy.get('input[id="telefone"]').type('61993496650');
-        cy.get('input[id="email"]').type('jjmarlene@gmail.com.br');
+        cy.wait(4000);
+        cy.get('input[id="telefone"]').type('61988496650');
+        cy.wait(5000);
+        cy.get('input[id="email"]').type('rqllene@gmail.com.br');
+        cy.wait(5000);
         cy.get('input[id="senha"]').type('NovaSenha1!');
+        cy.wait(5000);
         cy.get('input[id="confirmar-senha"]').type('NovaSenha1!');
+        cy.wait(5000);
 
         
         cy.get('.blocos-endereco .bloco-endereco').eq(0).within(() => {
             cy.get('input[name="tipoResidencia"]').type('Casa');
+            cy.wait(2000);
             cy.get('input[name="tipoLogradouro"]').type('Rua');
+            cy.wait(2000);
             cy.get('input[name="cep"]').type('58059772').blur();
+            cy.wait(2000);
             cy.get('input[name="numero"]').type('502');
+            cy.wait(2000);
             cy.get('input[name="nomeEndereco"]').type('Trabalho');
+            cy.wait(2000);
             cy.get('input[name="complemento"]').type('Complemento');
+            cy.wait(2000);
             cy.get('select[name="tipoEndereco"]').select('Cobrança');
+            cy.wait(2000);
         });
 
-        
+                
         cy.get('#btn-add-endereco').click();
+         cy.wait(4000);
 
        
         cy.get('.blocos-endereco .bloco-endereco').last().within(() => {
             cy.get('input[name="tipoResidencia"]').type('Casa');
+             cy.wait(2000);
             cy.get('input[name="tipoLogradouro"]').type('Rua');
+             cy.wait(2000);
             cy.get('input[name="cep"]').type('78132734').blur();
+             cy.wait(2000);
             cy.get('input[name="numero"]').type('505');
+             cy.wait(2000);
             cy.get('input[name="nomeEndereco"]').type('Trabalho');
+             cy.wait(2000);
             cy.get('input[name="complemento"]').type('Complemento');
+             cy.wait(2000);
             cy.get('select[name="tipoEndereco"]').select('Entrega');
+             cy.wait(3000);
+        });
+
+        
+        cy.get('.blocos-cartao .bloco-cartao').last().within(() => {
+            cy.get('input[name="numeroCartao"]').type('4539656216939406');
+            cy.wait(4000);
+            cy.get('select[name="bandeiraCartao"]').select('mastercard');
+            cy.wait(4000);
+            cy.get('input[name="nomeCartao"]').type('Claudio I Y Barros');
+            cy.wait(4000);
+            cy.get('input[name="cvv"]').type('821');
+            cy.wait(4000);
+            cy.get('input[type="radio"]').click();
+            cy.wait(4000);
         });
 
         cy.get('button[type="submit"]').click();
