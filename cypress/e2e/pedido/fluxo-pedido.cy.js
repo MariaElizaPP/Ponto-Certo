@@ -1,21 +1,26 @@
 describe('Fluxo pagamento', () => {
 
     beforeEach(() => {
+        cy.pause();
         cy.visit('https://pontocertoweb.netlify.app/login');
-        cy.wait(500);
+        cy.wait(3000);
         cy.get('#btn-entrar').click();
         cy.wait(500)
+        cy.wait(3000);
         cy.visit("https://pontocertoweb.netlify.app");
         cy.get('.card-produto').eq(0).within(() => {
             cy.get('img[alt="detalhes"]').click()
         });
+        cy.wait(3000);
         cy.get('#seletor-cor-atual').click();
         cy.get('#seletor-cor-lista').invoke('css', 'display', 'flex')
         cy.get('.seletor-cor-item').first().click()
         cy.get('#seletor-cor-lista').invoke('css', 'display', 'none')
         cy.get('.adicionar').click();
+        cy.wait(3000);
         cy.get('.btn-modal-abrir').click();
         cy.get('.btn-modal-fechar').click();
+        cy.wait(3000);
         cy.get('.comprar').click();
         cy.get('.botao-continuar').click();
 
@@ -81,14 +86,17 @@ describe('Fluxo pagamento', () => {
     })*/
 
     it('Pagamento com sucesso com um cartão', () => {
+        
 
         cy.get('.linha-enderecos').eq(0).within(() => {
             cy.get('input[type="radio"]').check()
         })
+        cy.wait(2000);
 
-        cy.get('.checkbox-cartao').eq(1).check();
+        cy.get('.checkbox-cartao').eq(0).check();
+        cy.wait(3000);
 
-
+        cy.pause()
         cy.get('.btn-modal-abrir').click();
 
         cy.contains('Compra realizada com sucesso!').should('be.visible');
