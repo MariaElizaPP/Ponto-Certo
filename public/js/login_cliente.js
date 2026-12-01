@@ -26,7 +26,7 @@ function limparErros(){
 
 document.querySelector('.btn-entrar').addEventListener('click', async function (e) {
     e.preventDefault();
-    const clienteId = 12;
+    const clienteId = 7;
 
     //37 luciana 
     //38 amanda
