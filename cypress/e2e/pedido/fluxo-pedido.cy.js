@@ -98,17 +98,21 @@ describe('Fluxo pagamento', () => {
     it('Pagamento com dois cartões', () => {
 
 
+        cy.pause();
+        cy.wait(2000);
         cy.get('.linha-enderecos').eq(0).within(() => {
             cy.get('input[type="radio"]').check()
         })
 
-
+        cy.wait(2000);
         cy.get('.checkbox-pagamento').check()
-
+        cy.wait(1000);
         cy.get('#lista-cartoes input[type="checkbox"]').eq(1).check()
+        cy.wait(2000);
         cy.get('.valor-cartao').eq(1).type(10.80)
-
+        cy.wait(1000);
         cy.get('#lista-cartoes input[type="checkbox"]').eq(2).check()
+        cy.wait(2000);
         cy.get('.valor-cartao').eq(2).type(14)
 
         cy.get('.btn-modal-abrir').click();
