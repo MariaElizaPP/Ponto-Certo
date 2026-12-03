@@ -47,7 +47,7 @@ A aplicação segue uma arquitetura em camadas no fluxo View → Route → Contr
 ### 1. Obter o código
 
 ```bash
-git clone [URL do repositório]
+git clone https://github.com/MariaElizaPP/Ponto-Certo.git
 cd LES_Ponto_Certo
 ```
 
