@@ -135,7 +135,7 @@ describe('Fluxo pagamento', () => {
         cy.get('.valor-cartao').eq(2).type(9.90)
 
         cy.get('#btn-abrir-cupom').click();
-        cy.get('.campo-cupom').type('BEMVINDO5');
+        cy.get('.campo-cupom').type('HOHO26');
         cy.get('#botao-aplicar').click();
 
         cy.get('.btn-modal-abrir').click();
@@ -153,7 +153,7 @@ describe('Fluxo pagamento', () => {
         })
 
         cy.get('#btn-abrir-cupom').click();
-        cy.get('.campo-cupom').type('QUEROKIT');
+        cy.get('.campo-cupom').type('BLACKFRIDAY100');
         cy.get('#botao-aplicar').click();
 
         cy.get('.btn-modal-abrir').click();

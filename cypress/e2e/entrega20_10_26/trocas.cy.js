@@ -79,8 +79,12 @@ describe('Trocas', () => {
         cy.get('dialog[open] .btn-confirmar-autorizar').click();
         cy.contains('Troca autorizada (aguardando recebimento)').should('be.visible');
 
+        cy.wait(100);
+
+
         cy.contains('button', 'Confirmar Recebimento').click();
         cy.get('dialog[open] .btn-confirmar-recebimento[data-retorna="true"').click();
+
         cy.contains('Troca concluída').should('be.visible');
         cy.pause();
     })
@@ -293,7 +297,7 @@ describe('Trocas', () => {
 
         cy.get('.checkbox-pagamento').check();
         cy.get('#lista-cartoes input[type="checkbox"]').eq(1).check();
-        cy.get('.valor-cartao').eq(1).type('11.90');
+        cy.get('.valor-cartao').eq(1).type('22.90');
 
         cy.get('#btn-abrir-cupom').click();
         cy.get('@cupomTroca').then((cupom) => {
